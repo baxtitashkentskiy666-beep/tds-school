@@ -1,4 +1,4 @@
-import { db } from '../../database/db.ts';
+import { firestoreBotStore } from '../../database/firestoreRest.ts';
 import type { InlineButton, MealPeriod } from '../../types/school.ts';
 import { backAndHomeRow, escapeHtml } from '../keyboards.ts';
 import { telegramApi, type ReplyContext } from '../telegramApi.ts';
@@ -14,7 +14,7 @@ export async function showFoodMenu(
   period: MealPeriod = 'today',
   preferEdit = true,
 ): Promise<void> {
-  const meals = await db.getMeals(period);
+  const meals = await firestoreBotStore.getMeals(period);
   const title = period === 'today' ? 'Сегодня' : 'Завтра';
 
   const blocks = meals.map((m) => {

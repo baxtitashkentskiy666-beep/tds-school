@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "SchoolClass": {
+      "title": "SchoolClass",
+      "description": "School class such as 1-A through 11-B",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 16, "pattern": "^[0-9]{1,2}-[A-Za-zА-Яа-я]+$" },
+        "grade": { "type": "number" },
+        "section": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "homeroomTeacher": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["name", "grade", "section", "homeroomTeacher"]
+    },
+    "ScheduleEntry": {
+      "title": "ScheduleEntry",
+      "description": "Lesson entry in a class weekly schedule",
+      "type": "object",
+      "properties": {
+        "classId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "weekday": { "type": "string", "enum": ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"] },
+        "lessonNumber": { "type": "number" },
+        "startTime": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "endTime": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "room": { "type": "string", "maxLength": 32 },
+        "teacherName": { "type": "string", "maxLength": 120 }
+      },
+      "required": ["classId", "className", "weekday", "lessonNumber", "startTime", "endTime", "subject", "room", "teacherName"]
+    },
+    "MealEntry": {
+      "title": "MealEntry",
+      "description": "Daily cafeteria meal entry for today or tomorrow",
+      "type": "object",
+      "properties": {
+        "period": { "type": "string", "enum": ["today", "tomorrow"] },
+        "mealType": { "type": "string", "enum": ["breakfast", "lunch", "snack"] },
+        "timeRange": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "menu": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "photoUrl": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["period", "mealType", "timeRange", "menu", "photoUrl"]
+    },
+    "BellSlot": {
+      "title": "BellSlot",
+      "description": "Bell timing entry for lessons, breaks, big break, and lunch",
+      "type": "object",
+      "properties": {
+        "slotOrder": { "type": "number" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slotType": { "type": "string", "enum": ["lesson", "break", "big_break", "lunch"] },
+        "startTime": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "endTime": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "durationMinutes": { "type": "number" }
+      },
+      "required": ["slotOrder", "title", "slotType", "startTime", "endTime", "durationMinutes"]
+    },
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Faculty profile with subject, classes taught, and optional portrait",
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lastName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "classesTaught": { "type": "string", "maxLength": 200 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "teacherEmail": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["firstName", "lastName", "subject", "classesTaught", "photoUrl", "bio", "teacherEmail"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Privacy-safe student roster record containing only name and class",
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lastName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "classId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 16 }
+      },
+      "required": ["firstName", "lastName", "classId", "className"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "School announcement with category and optional target class",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["news", "schedule", "event", "meeting", "urgent"] },
+        "targetClassId": { "type": "string", "maxLength": 64 },
+        "targetClassName": { "type": "string", "maxLength": 16 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "publishedDate": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "category", "targetClassId", "targetClassName", "authorName", "publishedDate", "createdAt"]
+    },
+    "SchoolEvent": {
+      "title": "SchoolEvent",
+      "description": "Upcoming school event",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "date": { "type": "string", "minLength": 8, "maxLength": 24 },
+        "time": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 2, "maxLength": 800 },
+        "audience": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["title", "date", "time", "location", "description", "audience"]
+    },
+    "SchoolInfo": {
+      "title": "SchoolInfo",
+      "description": "School general information and contact details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 240 },
+        "welcomeText": { "type": "string", "maxLength": 800 },
+        "address": { "type": "string", "maxLength": 240 },
+        "phone": { "type": "string", "maxLength": 64 },
+        "email": { "type": "string", "maxLength": 160 },
+        "workingHours": { "type": "string", "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1200 }
+      },
+      "required": ["name", "tagline", "welcomeText", "address", "phone", "email", "workingHours", "description"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with role and student roster approval",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["student", "teacher", "admin"] },
+        "classId": { "type": "string", "maxLength": 64 },
+        "className": { "type": "string", "maxLength": 16 },
+        "taughtClasses": { "type": "string", "maxLength": 200 },
+        "studentAccessApproved": { "type": "boolean" },
+        "accessRequested": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "classId", "className", "taughtClasses", "studentAccessApproved", "accessRequested", "createdAt", "updatedAt"]
+    },
+    "ClassChangeRequest": {
+      "title": "ClassChangeRequest",
+      "description": "Student request to change assigned class pending admin verification",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "currentClassId": { "type": "string", "maxLength": 64 },
+        "currentClassName": { "type": "string", "maxLength": 16 },
+        "requestedClassId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "requestedClassName": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "reason": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "userName", "currentClassId", "currentClassName", "requestedClassId", "requestedClassName", "reason", "status", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator access record",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/SchoolClass" },
+      "description": "School classes 1-A through 11-B"
+    },
+    "/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/ScheduleEntry" },
+      "description": "Lesson schedules per class and weekday"
+    },
+    "/meals/{mealId}": {
+      "schema": { "$ref": "#/entities/MealEntry" },
+      "description": "Today and tomorrow cafeteria meal menus"
+    },
+    "/bellSlots/{slotId}": {
+      "schema": { "$ref": "#/entities/BellSlot" },
+      "description": "Bell timings for lessons, breaks, and lunch"
+    },
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Public teacher directory"
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Protected student roster (firstName, lastName, class only)"
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "School announcements and news"
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/SchoolEvent" },
+      "description": "Upcoming school events"
+    },
+    "/schoolInfo/{docId}": {
+      "schema": { "$ref": "#/entities/SchoolInfo" },
+      "description": "School contact and overview metadata"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles, roles, and access approvals"
+    },
+    "/classChangeRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/ClassChangeRequest" },
+      "description": "Student class change requests awaiting admin approval"
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Administrator role registry"
+    }
+  }
+}

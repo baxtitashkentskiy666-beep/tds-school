@@ -1,6 +1,6 @@
 {
   "name": "TDS School Bot",
-  "description": "Telegram-бот для школы TDS (Webhook, PostgreSQL, панель администратора, расписание уроков, питание, учителя, защищённый список учеников и объявления).",
+  "description": "Официальный школьный портал TDS School на базе Firebase Authentication, Cloud Firestore, Express.js и Telegram Webhook.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

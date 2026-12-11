@@ -1,4 +1,4 @@
-import { db } from '../../database/db.ts';
+import { firestoreBotStore } from '../../database/firestoreRest.ts';
 import type { InlineButton } from '../../types/school.ts';
 import { backAndHomeRow, escapeHtml } from '../keyboards.ts';
 import { telegramApi, type ReplyContext } from '../telegramApi.ts';
@@ -7,7 +7,7 @@ export async function showTeachersList(
   ctx: ReplyContext,
   preferEdit = true,
 ): Promise<void> {
-  const teachers = await db.getTeachers();
+  const teachers = await firestoreBotStore.getTeachers();
 
   if (teachers.length === 0) {
     await telegramApi.sendOrEditMessage(
@@ -49,9 +49,9 @@ export async function showTeachersList(
 
 export async function showTeacherDetail(
   ctx: ReplyContext,
-  teacherId: number,
+  teacherId: string,
 ): Promise<void> {
-  const teachers = await db.getTeachers();
+  const teachers = await firestoreBotStore.getTeachers();
   const teacher = teachers.find((t) => t.id === teacherId);
 
   if (!teacher) {

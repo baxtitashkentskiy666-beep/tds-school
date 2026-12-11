@@ -1,15 +1,15 @@
-import { db } from '../../database/db.ts';
-import type { BotUser } from '../../types/school.ts';
+import { firestoreBotStore } from '../../database/firestoreRest.ts';
+import type { BotUserSession } from '../../types/school.ts';
 import { classSelectionKeyboard, escapeHtml, mainMenuKeyboard } from '../keyboards.ts';
 import { telegramApi, type ReplyContext } from '../telegramApi.ts';
 
 export async function handleStartCommand(
   ctx: ReplyContext,
-  user: BotUser,
+  user: BotUserSession,
   preferEdit = false,
 ): Promise<void> {
   if (!user.classId) {
-    const classes = await db.getClasses();
+    const classes = await firestoreBotStore.getClasses();
     const text = [
       '👋 <b>Добро пожаловать в TDS School Bot!</b>',
       '',
@@ -30,7 +30,7 @@ export async function handleStartCommand(
 
 export async function showMainMenu(
   ctx: ReplyContext,
-  user: BotUser,
+  user: BotUserSession,
   preferEdit = true,
 ): Promise<void> {
   const classLabel = user.className ? `Ваш класс: <b>${escapeHtml(user.className)}</b>` : 'Класс не выбран';
@@ -50,10 +50,10 @@ export async function showMainMenu(
 
 export async function showClassPicker(
   ctx: ReplyContext,
-  user: BotUser,
+  user: BotUserSession,
   preferEdit = true,
 ): Promise<void> {
-  const classes = await db.getClasses();
+  const classes = await firestoreBotStore.getClasses();
   const text = [
     '🏫 <b>Выбор класса</b>',
     '',
@@ -72,16 +72,17 @@ export async function showClassPicker(
 
 export async function handleClassSelected(
   ctx: ReplyContext,
-  user: BotUser,
-  classId: number,
+  user: BotUserSession,
+  classId: string,
 ): Promise<void> {
-  const cls = await db.getClassById(classId);
+  const classes = await firestoreBotStore.getClasses();
+  const cls = classes.find((c) => c.id === classId);
   if (!cls) {
     await telegramApi.answerCallbackQuery(ctx, 'Класс не найден', true);
     return;
   }
 
-  const updated = await db.setUserClass(user.telegramId, classId);
+  const updated = await firestoreBotStore.setUserClass(user.telegramId, cls.id, cls.name);
   await telegramApi.answerCallbackQuery(ctx, `Выбран класс ${cls.name}`);
 
   const text = [

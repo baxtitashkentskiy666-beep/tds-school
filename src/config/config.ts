@@ -11,10 +11,8 @@ export const config = {
   botToken: (process.env.BOT_TOKEN || '').trim(),
   webhookUrl: (process.env.WEBHOOK_URL || '').trim(),
   webhookSecret: (process.env.WEBHOOK_SECRET || '').trim(),
-  databaseUrl: (process.env.DATABASE_URL || '').trim(),
   adminId: (process.env.ADMIN_ID || '').trim(),
-  adminPassword: (process.env.ADMIN_PASSWORD || '').trim(),
-  adminUsername: (process.env.ADMIN_USERNAME || 'admin').trim(),
+  adminAccessCode: (process.env.ADMIN_ACCESS_CODE || process.env.ADMIN_PASSWORD || '').trim(),
   sessionSecret: (process.env.SESSION_SECRET || '').trim() || runtimeSessionSecret,
 };
 

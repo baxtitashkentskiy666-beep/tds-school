@@ -1,6 +1,6 @@
-import { db } from '../../database/db.ts';
+import { firestoreBotStore } from '../../database/firestoreRest.ts';
 import { WEEKDAYS } from '../../database/seed.ts';
-import type { BotUser, InlineButton, Weekday } from '../../types/school.ts';
+import type { BotUserSession, InlineButton, ScheduleEntry, Weekday } from '../../types/school.ts';
 import { backAndHomeRow, escapeHtml } from '../keyboards.ts';
 import { telegramApi, type ReplyContext } from '../telegramApi.ts';
 import { showClassPicker } from './start.ts';
@@ -8,10 +8,8 @@ import { showClassPicker } from './start.ts';
 function getTomorrowWeekday(): { weekday: Weekday; isSunday: boolean } {
   const now = new Date();
   const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-  const jsDay = tomorrow.getDay(); // 0 = Sun, 1 = Mon, ... 6 = Sat
-  if (jsDay === 0) {
-    return { weekday: 'Понедельник', isSunday: true };
-  }
+  const jsDay = tomorrow.getDay();
+  if (jsDay === 0) return { weekday: 'Понедельник', isSunday: true };
   return { weekday: WEEKDAYS[jsDay - 1], isSunday: false };
 }
 
@@ -24,7 +22,7 @@ function getTodayWeekday(): Weekday {
 function formatScheduleText(
   className: string,
   weekday: Weekday,
-  lessons: Awaited<ReturnType<typeof db.getSchedules>>,
+  lessons: ScheduleEntry[],
   subtitle?: string,
 ): string {
   const header = `📚 <b>Расписание ${escapeHtml(className)}</b> — <i>${weekday}</i>`;
@@ -44,7 +42,7 @@ function formatScheduleText(
 
 export async function showScheduleMenu(
   ctx: ReplyContext,
-  user: BotUser,
+  user: BotUserSession,
   selectedDay?: Weekday,
   preferEdit = true,
 ): Promise<void> {
@@ -54,7 +52,7 @@ export async function showScheduleMenu(
   }
 
   const activeDay = selectedDay || getTodayWeekday();
-  const lessons = await db.getSchedules(user.classId, activeDay);
+  const lessons = await firestoreBotStore.getSchedules(user.classId, activeDay);
   const text = formatScheduleText(user.className, activeDay, lessons);
 
   const dayButtons: InlineButton[][] = [
@@ -78,7 +76,7 @@ export async function showScheduleMenu(
 
 export async function showTomorrowSchedule(
   ctx: ReplyContext,
-  user: BotUser,
+  user: BotUserSession,
   preferEdit = true,
 ): Promise<void> {
   if (!user.classId || !user.className) {
@@ -87,7 +85,7 @@ export async function showTomorrowSchedule(
   }
 
   const { weekday, isSunday } = getTomorrowWeekday();
-  const lessons = await db.getSchedules(user.classId, weekday);
+  const lessons = await firestoreBotStore.getSchedules(user.classId, weekday);
   const note = isSunday
     ? '<i>Завтра воскресенье — выходной день. Ниже расписание на понедельник:</i>'
     : '<i>Расписание на завтра:</i>';

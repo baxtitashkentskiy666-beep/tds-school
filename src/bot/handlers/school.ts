@@ -1,14 +1,14 @@
-import { db } from '../../database/db.ts';
-import type { BotUser, InlineButton } from '../../types/school.ts';
+import { firestoreBotStore } from '../../database/firestoreRest.ts';
+import type { BotUserSession, InlineButton } from '../../types/school.ts';
 import { backAndHomeRow, escapeHtml } from '../keyboards.ts';
 import { telegramApi, type ReplyContext } from '../telegramApi.ts';
 
 export async function showSchoolInfo(
   ctx: ReplyContext,
-  user: BotUser,
+  user: BotUserSession,
   preferEdit = true,
 ): Promise<void> {
-  const info = await db.getSchoolInfo();
+  const info = await firestoreBotStore.getSchoolInfo();
   const text = [
     `ℹ️ <b>${escapeHtml(info.name)}</b>`,
     `<i>${escapeHtml(info.tagline)}</i>`,

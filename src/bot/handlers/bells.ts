@@ -1,4 +1,4 @@
-import { db } from '../../database/db.ts';
+import { firestoreBotStore } from '../../database/firestoreRest.ts';
 import { backAndHomeRow, escapeHtml } from '../keyboards.ts';
 import { telegramApi, type ReplyContext } from '../telegramApi.ts';
 
@@ -6,7 +6,7 @@ export async function showBellSchedule(
   ctx: ReplyContext,
   preferEdit = true,
 ): Promise<void> {
-  const slots = await db.getBellSchedule();
+  const slots = await firestoreBotStore.getBellSchedule();
 
   if (slots.length === 0) {
     await telegramApi.sendOrEditMessage(

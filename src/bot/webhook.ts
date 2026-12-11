@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import { Router, type Request, type Response } from 'express';
 import { config, isHttpsUrl } from '../config/config.ts';
-import { db } from '../database/db.ts';
+import { firestoreBotStore } from '../database/firestoreRest.ts';
 import type { WebhookStatus } from '../types/school.ts';
 import { bot, type TelegramUpdate } from './bot.ts';
 import { telegramApi } from './telegramApi.ts';
@@ -91,7 +91,7 @@ export function createWebhookRouter(): Router {
 
     try {
       if (typeof update.update_id === 'number') {
-        const isNew = await db.claimProcessedUpdate(update.update_id);
+        const isNew = await firestoreBotStore.claimProcessedUpdate(update.update_id);
         if (!isNew) {
           return;
         }

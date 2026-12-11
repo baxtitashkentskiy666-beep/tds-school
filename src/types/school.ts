@@ -11,34 +11,20 @@ export type Weekday =
 export type MealPeriod = 'today' | 'tomorrow';
 export type MealType = 'breakfast' | 'lunch' | 'snack';
 export type BellSlotType = 'lesson' | 'break' | 'big_break' | 'lunch';
-export type AnnouncementAudience = 'all' | 'class' | 'teachers';
+export type AnnouncementCategory = 'news' | 'schedule' | 'event' | 'meeting' | 'urgent';
 
 export interface SchoolClass {
-  id: number;
+  id: string;
   name: string;
   grade: number;
   section: string;
   homeroomTeacher: string;
 }
 
-export interface BotUser {
-  id: number;
-  telegramId: string;
-  username: string;
-  fullName: string;
-  role: UserRole;
-  classId: number | null;
-  className?: string | null;
-  studentAccessApproved: boolean;
-  accessRequested: boolean;
-  lastActiveAt: string;
-  createdAt: string;
-}
-
 export interface ScheduleEntry {
-  id: number;
-  classId: number;
-  className?: string;
+  id: string;
+  classId: string;
+  className: string;
   weekday: Weekday;
   lessonNumber: number;
   startTime: string;
@@ -49,15 +35,16 @@ export interface ScheduleEntry {
 }
 
 export interface MealEntry {
-  id: number;
+  id: string;
   period: MealPeriod;
   mealType: MealType;
   timeRange: string;
   menu: string;
+  photoUrl: string;
 }
 
 export interface BellSlot {
-  id: number;
+  id: string;
   slotOrder: number;
   title: string;
   slotType: BellSlotType;
@@ -67,38 +54,50 @@ export interface BellSlot {
 }
 
 export interface Teacher {
-  id: number;
+  id: string;
   firstName: string;
   lastName: string;
   subject: string;
   classesTaught: string;
   photoUrl: string;
   bio: string;
+  teacherEmail: string;
 }
 
 export interface Student {
-  id: number;
+  id: string;
   firstName: string;
   lastName: string;
-  classId: number;
-  className?: string;
+  classId: string;
+  className: string;
 }
 
 export interface Announcement {
-  id: number;
+  id: string;
   title: string;
   body: string;
-  audience: AnnouncementAudience;
-  targetClassId: number | null;
-  targetClassName?: string | null;
+  category: AnnouncementCategory;
+  targetClassId: string;
+  targetClassName: string;
   authorName: string;
-  sentCount: number;
+  publishedDate: string;
   createdAt: string;
+}
+
+export interface SchoolEvent {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  description: string;
+  audience: string;
 }
 
 export interface SchoolInfo {
   name: string;
   tagline: string;
+  welcomeText: string;
   address: string;
   phone: string;
   email: string;
@@ -106,13 +105,49 @@ export interface SchoolInfo {
   description: string;
 }
 
-export interface AdminCredential {
+export interface UserProfile {
+  uid: string;
+  displayName: string;
+  email: string;
+  role: UserRole;
+  classId: string;
+  className: string;
+  taughtClasses: string;
+  studentAccessApproved: boolean;
+  accessRequested: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ClassChangeRequest {
+  id: string;
+  uid: string;
+  userName: string;
+  currentClassId: string;
+  currentClassName: string;
+  requestedClassId: string;
+  requestedClassName: string;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt: string;
+}
+
+export interface InlineButton {
+  text: string;
+  callback_data: string;
+}
+
+export interface BotUserSession {
+  telegramId: string;
   username: string;
-  passwordHash: string;
+  fullName: string;
+  role: UserRole;
+  classId: string | null;
+  className: string | null;
+  studentAccessApproved: boolean;
 }
 
 export interface WebhookStatus {
-  mode: 'postgresql' | 'local';
   botConfigured: boolean;
   webhookUrl: string;
   webhookHttpsValid: boolean;
@@ -123,30 +158,4 @@ export interface WebhookStatus {
     checkedAt: string | null;
   };
   processedUpdatesCount: number;
-}
-
-export interface InlineButton {
-  text: string;
-  callback_data: string;
-}
-
-export interface SimulatorBotResponse {
-  messages: Array<{
-    id: string;
-    text: string;
-    photoUrl?: string;
-    buttons?: InlineButton[][];
-    timestamp: string;
-  }>;
-  user: BotUser;
-}
-
-export interface DashboardSummary {
-  classesCount: number;
-  studentsCount: number;
-  teachersCount: number;
-  announcementsCount: number;
-  usersCount: number;
-  pendingAccessRequestsCount: number;
-  storageMode: 'postgresql' | 'local';
 }

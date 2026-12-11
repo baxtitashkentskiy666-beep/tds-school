@@ -1,4 +1,4 @@
-import { db } from '../database/db.ts';
+import { firestoreBotStore } from '../database/firestoreRest.ts';
 import { WEEKDAYS } from '../database/seed.ts';
 import type { MealPeriod, Weekday } from '../types/school.ts';
 import { showAnnouncements } from './handlers/announcements.ts';
@@ -12,11 +12,7 @@ import {
   showClassPicker,
   showMainMenu,
 } from './handlers/start.ts';
-import {
-  handleRequestStudentAccess,
-  showStudentsByClass,
-  showStudentsEntry,
-} from './handlers/students.ts';
+import { showStudentsEntry } from './handlers/students.ts';
 import { showTeacherDetail, showTeachersList } from './handlers/teachers.ts';
 import { telegramApi, type BotReplyCollector, type ReplyContext } from './telegramApi.ts';
 
@@ -65,7 +61,7 @@ export const bot = {
       const msg = update.message;
       const chatId = String(msg.chat.id);
       const fromId = msg.from ? String(msg.from.id) : chatId;
-      const user = await db.upsertBotUser({
+      const user = await firestoreBotStore.upsertBotUser({
         telegramId: fromId,
         username: msg.from?.username,
         fullName: buildDisplayName(msg.from),
@@ -122,7 +118,7 @@ export const bot = {
     if (update.callback_query) {
       const cq = update.callback_query;
       const chatId = String(cq.message?.chat.id ?? cq.from.id);
-      const user = await db.upsertBotUser({
+      const user = await firestoreBotStore.upsertBotUser({
         telegramId: String(cq.from.id),
         username: cq.from.username,
         fullName: buildDisplayName(cq.from),
@@ -150,7 +146,7 @@ export const bot = {
       }
 
       if (data.startsWith('class:select:')) {
-        const classId = Number(data.slice('class:select:'.length));
+        const classId = data.slice('class:select:'.length);
         await handleClassSelected(ctx, user, classId);
         return;
       }
@@ -198,27 +194,19 @@ export const bot = {
       }
 
       if (data.startsWith('teacher:view:')) {
-        const teacherId = Number(data.slice('teacher:view:'.length));
+        const teacherId = data.slice('teacher:view:'.length);
         await telegramApi.answerCallbackQuery(ctx);
         await showTeacherDetail(ctx, teacherId);
         return;
       }
 
-      if (data === 'menu:students') {
+      if (
+        data === 'menu:students' ||
+        data === 'students:request_access' ||
+        data.startsWith('students:class:')
+      ) {
         await telegramApi.answerCallbackQuery(ctx);
         await showStudentsEntry(ctx, user, true);
-        return;
-      }
-
-      if (data === 'students:request_access') {
-        await handleRequestStudentAccess(ctx, user);
-        return;
-      }
-
-      if (data.startsWith('students:class:')) {
-        const classId = Number(data.slice('students:class:'.length));
-        await telegramApi.answerCallbackQuery(ctx);
-        await showStudentsByClass(ctx, user, classId);
         return;
       }
 

@@ -3,9 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { createWebhookRouter, registerWebhookOnStartup } from './src/bot/webhook.ts';
 import { config } from './src/config/config.ts';
-import { initDatabase } from './src/database/db.ts';
-import { createAdminRouter, createAuthRouter } from './src/routes/adminRoutes.ts';
-import { createSimulatorRouter } from './src/routes/simulatorRoutes.ts';
+import { createServerRouter } from './src/routes/serverRoutes.ts';
 
 async function startServer() {
   const app = express();
@@ -14,16 +12,14 @@ async function startServer() {
 
   // Healthcheck
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'tds-school-bot' });
+    res.json({ status: 'ok', service: 'tds-school-portal' });
   });
 
   // Telegram HTTPS Webhook endpoint (no polling / no getUpdates)
   app.use(createWebhookRouter());
 
-  // Admin & Simulator APIs
-  app.use('/api/auth', createAuthRouter());
-  app.use('/api/admin', createAdminRouter());
-  app.use('/api/simulator', createSimulatorRouter());
+  // Firebase-authenticated server routes (Admin secret code + Webhook management)
+  app.use(createServerRouter());
 
   // Static / Vite SPA serving
   if (config.nodeEnv !== 'production') {
@@ -46,15 +42,13 @@ async function startServer() {
     });
   }
 
-  await initDatabase();
-
   app.listen(config.port, '0.0.0.0', () => {
-    console.log(`TDS School Bot server listening on port ${config.port}`);
+    console.log(`TDS School portal & webhook server listening on port ${config.port}`);
     void registerWebhookOnStartup();
   });
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start TDS School Bot server:', err);
+  console.error('Failed to start TDS School server:', err);
   process.exit(1);
 });
