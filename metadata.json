@@ -1,0 +1,6 @@
+{
+  "name": "TDS School Bot",
+  "description": "Telegram-бот для школы TDS (Webhook, PostgreSQL, панель администратора, расписание уроков, питание, учителя, защищённый список учеников и объявления).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
